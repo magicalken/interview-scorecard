@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>面試評分表｜嶺翔團隊</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Noto Sans TC', 'PingFang TC', sans-serif;
+    background: #F7F6F2;
+    color: #1a1a1a;
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+
+  .page {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  .header {
+    margin-bottom: 2rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid #DDDBD2;
+  }
+
+  .brand {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: #888780;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  h1 {
+    font-size: 22px;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin-bottom: 2px;
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: #888780;
+  }
+
+  .candidate-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 1.5rem;
+  }
+
+  .field label {
+    display: block;
+    font-size: 11px;
+    color: #888780;
+    margin-bottom: 4px;
+    letter-spacing: 0.04em;
+  }
+
+  .field input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #DDDBD2;
+    border-radius: 8px;
+    font-size: 14px;
+    background: #fff;
+    color: #1a1a1a;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .field input:focus { border-color: #888780; }
+
+  .summary-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 1.25rem;
+  }
+
+  .metric {
+    background: #fff;
+    border: 1px solid #DDDBD2;
+    border-radius: 10px;
+    padding: 12px 16px;
+    text-align: center;
+  }
+
+  .metric-val {
+    font-size: 26px;
+    font-weight: 600;
+    color: #1a1a1a;
+    line-height: 1;
+  }
+
+  .metric-lab {
+    font-size: 11px;
+    color: #888780;
+    margin-top: 4px;
+  }
+
+  .verdict {
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: center;
+    margin-bottom: 1.5rem;
+    border: 1px solid transparent;
+  }
+
+  .v-na  { background: #F1EFE8; color: #888780; border-color: #DDDBD2; }
+  .v-pass { background: #EAF3DE; color: #3B6D11; border-color: #C0DD97; }
+  .v-maybe { background: #FAEEDA; color: #854F0B; border-color: #FAC775; }
+  .v-fail { background: #FCEBEB; color: #A32D2D; border-color: #F7C1C1; }
+
+  .section {
+    background: #fff;
+    border: 1px solid #DDDBD2;
+    border-radius: 12px;
+    margin-bottom: 1rem;
+    overflow: hidden;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border-bottom: 1px solid #F1EFE8;
+  }
+
+  .section-tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 6px;
+  }
+
+  .section-title {
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .section-score {
+    font-size: 12px;
+    color: #888780;
+    margin-left: auto;
+  }
+
+  .q-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 16px;
+    align-items: start;
+    padding: 12px 16px;
+    border-bottom: 1px solid #F7F6F2;
+  }
+
+  .q-row:last-child { border-bottom: none; }
+
+  .q-text {
+    font-size: 13px;
+    line-height: 1.65;
+    color: #1a1a1a;
+    margin-bottom: 4px;
+  }
+
+  .q-hint {
+    font-size: 11px;
+    color: #B4B2A9;
+    line-height: 1.5;
+  }
+
+  .score-col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 5px;
+    padding-top: 2px;
+  }
+
+  .score-label {
+    font-size: 10px;
+    color: #B4B2A9;
+    letter-spacing: 0.04em;
+  }
+
+  .stars {
+    display: flex;
+    gap: 4px;
+  }
+
+  .star {
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    border: 1px solid #DDDBD2;
+    background: #F7F6F2;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.12s, border-color 0.12s;
+  }
+
+  .star:hover { background: #FAEEDA; border-color: #EF9F27; }
+  .star.active { background: #FAC775; border-color: #BA7517; }
+
+  .star svg {
+    width: 11px;
+    height: 11px;
+    fill: #BA7517;
+    opacity: 0;
+    transition: opacity 0.12s;
+  }
+
+  .star.active svg { opacity: 1; }
+
+  .divider {
+    border: none;
+    border-top: 1px solid #DDDBD2;
+    margin: 1.5rem 0;
+  }
+
+  .obs-section {
+    background: #fff;
+    border: 1px solid #DDDBD2;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+  }
+
+  .obs-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid #F1EFE8;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .obs-row {
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    gap: 12px;
+    align-items: center;
+    padding: 10px 16px;
+    border-bottom: 1px solid #F7F6F2;
+  }
+
+  .obs-row:last-child { border-bottom: none; }
+
+  .obs-key {
+    font-size: 12px;
+    color: #888780;
+  }
+
+  .obs-options {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+  }
+
+  .obs-opt {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    font-size: 12px;
+    color: #5F5E5A;
+  }
+
+  .obs-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 1.5px solid #DDDBD2;
+    background: #F7F6F2;
+    transition: all 0.12s;
+    flex-shrink: 0;
+  }
+
+  .obs-opt.sel-green .obs-dot { background: #639922; border-color: #3B6D11; }
+  .obs-opt.sel-amber .obs-dot { background: #EF9F27; border-color: #854F0B; }
+  .obs-opt.sel-red   .obs-dot { background: #E24B4A; border-color: #A32D2D; }
+
+  .action-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 0.5rem;
+  }
+
+  .btn {
+    padding: 11px 16px;
+    border-radius: 10px;
+    border: 1px solid #DDDBD2;
+    background: #fff;
+    font-size: 13px;
+    color: #1a1a1a;
+    cursor: pointer;
+    transition: background 0.12s;
+    text-align: center;
+  }
+
+  .btn:hover { background: #F1EFE8; }
+  .btn-primary { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+  .btn-primary:hover { background: #333; }
+
+  @media print {
+    body { background: #fff; padding: 0; }
+    .action-bar { display: none; }
+    .star { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .verdict { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .section-tag { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .star.active { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  }
+
+  @media (max-width: 480px) {
+    .candidate-grid { grid-template-columns: 1fr; }
+    .summary-bar { grid-template-columns: repeat(3, 1fr); }
+    .action-bar { grid-template-columns: 1fr; }
+    .obs-options { gap: 10px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="brand">嶺翔團隊 × 張建明</div>
+    <h1>面試評分表</h1>
+    <div class="subtitle">房仲業務職</div>
+  </div>
+
+  <div class="candidate-grid">
+    <div class="field"><label>應徵者姓名</label><input type="text" id="iname" placeholder="姓名"></div>
+    <div class="field"><label>面試日期</label><input type="text" id="idate" placeholder="YYYY / MM / DD"></div>
+  </div>
+
+  <div class="summary-bar">
+    <div class="metric"><div class="metric-val" id="total-score">0</div><div class="metric-lab">總分（滿分 40）</div></div>
+    <div class="metric"><div class="metric-val" id="strong-count">0</div><div class="metric-lab">強項維度</div></div>
+    <div class="metric"><div class="metric-val" id="weak-count">0</div><div class="metric-lab">弱項維度</div></div>
+  </div>
+
+  <div class="verdict v-na" id="verdict">尚未評分</div>
+
+  <div class="section">
+    <div class="section-header">
+      <span class="section-tag" style="background:#EEEDFE;color:#3C3489">一</span>
+      <span class="section-title">飢渴感</span>
+      <span class="section-score" id="s1-score">0 / 10</span>
+    </div>
+    <div class="q-row">
+      <div>
+        <div class="q-text">你現在最想買什麼、或最想達成什麼？需要多少錢？你打算幾年內做到？</div>
+        <div class="q-hint">✓ 眼神有光、數字具體　✗「夠用就好」「順其自然」</div>
+      </div>
+      <div class="score-col"><span class="score-label">評分</span><div class="stars" data-q="q1"></div></div>
+    </div>
+    <div class="q-row">
+      <div>
+        <div class="q-text">底薪高但獎金少，跟沒底薪但獎金沒上限——你比較想選哪個？說真的。</div>
+        <div class="q-hint">✓ 傾向高回報、理由清楚　✗ 選安全感且說不出理由</div>
+      </div>
+      <div class="score-col"><span class="score-label">評分</span><div class="stars" data-q="q2"></div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <span class="section-tag" style="background:#E1F5EE;color:#085041">二</span>
+      <span class="section-title">抗壓韌性</span>
+      <span class="section-score" id="s2-score">0 / 10</span>
+    </div>
+    <div class="q-row">
+      <div>
+        <div class="q-text">有沒有哪次你真的很拼，但最後還是失敗了？那時候你怎麼撐過去的？後來有什麼改變嗎？</div>
+        <div class="q-hint">✓ 有不甘心、有具體檢討行動　✗ 怨天尤人或淡淡帶過</div>
+      </div>
+      <div class="score-col"><span class="score-label">評分</span><div class="stars" data-q="q3"></div></div>
+    </div>
+    <div class="q-row">
+      <div>
+        <div class="q-text">你已經跑了一個月，每天 50 通電話，沒一個成的，還被掛臉。第 31 天早上騎車要出門，你心裡在想什麼？</div>
+        <div class="q-hint">✓ 誠實面對、有自我調適方法　✗ 只說漂亮話</div>
+      </div>
+      <div class="score-col"><span class="score-label">評分</span><div class="stars" data-q="q4"></div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <span class="section-tag" style="background:#FAEEDA;color:#633806">三</span>
+      <span class="section-title">主動性</span>
+      <span class="section-score" id="s3-score">0 / 10</span>
+    </div>
+    <div class="q-row">
+      <div>
+        <div class="q-text">有沒有哪件事是沒人叫你做，但你自己發現問題、然後自己去處理掉的？</div>
+        <div class="q-hint">✓ 說得出具體事件和結果　✗ 講不出來或例子很模糊</div>
+      </div>
+      <div class="score-col"><span class="score-label">評分</span><div class="stars" data-q="q5"></div></div>
+    </div>
+    <div class="q-row">
+      <div>
+        <div class="q-text">來面試之前，你有沒有查過我們這間店，或這附近的房市？查到什麼？</div>
+        <div class="q-hint">✓ 查過物件/口碑/社群/附近建案　✗ 只看官網或完全沒查</div>
+      </div>
+      <div class="score-col"><span class="score-label">評分</span><div class="stars" data-q="q6"></div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <span class="section-tag" style="background:#FAECE7;color:#712B13">四</span>
+      <span class="section-title">競爭心</span>
+      <span class="section-score" id="s4-score">0 / 10</span>
+    </div>
+    <div class="q-row">
+      <div>
+        <div class="q-text">如果你旁邊的同事業績一直比你好、一直拿第一，你心裡真實的感覺是什麼？</div>
+        <div class="q-hint">✓ 承認羨慕、想超越、會去研究對方　✗「每個人節奏不同」</div>
+      </div>
+      <div class="score-col"><span class="score-label">評分</span><div class="stars" data-q="q7"></div></div>
+    </div>
+    <div class="q-row">
+      <div>
+        <div class="q-text">你有沒有哪個朋友，你覺得他來做房仲一定比你厲害？他哪裡贏你？</div>
+        <div class="q-hint">✓ 能清楚說出對方強項和自己弱點　✗ 說不出來或說「我挺全面的」</div>
+      </div>
+      <div class="score-col"><span class="score-label">評分</span><div class="stars" data-q="q8"></div></div>
+    </div>
+  </div>
+
+  <div class="obs-section">
+    <div class="obs-header">現場觀察</div>
+    <div class="obs-row">
+      <span class="obs-key">眼神</span>
+      <div class="obs-options">
+        <div class="obs-opt" data-obs="eyes" data-val="green"><div class="obs-dot"></div>有光</div>
+        <div class="obs-opt" data-obs="eyes" data-val="amber"><div class="obs-dot"></div>普通</div>
+        <div class="obs-opt" data-obs="eyes" data-val="red"><div class="obs-dot"></div>黯淡</div>
+      </div>
+    </div>
+    <div class="obs-row">
+      <span class="obs-key">具體度</span>
+      <div class="obs-options">
+        <div class="obs-opt" data-obs="detail" data-val="green"><div class="obs-dot"></div>細節豐富</div>
+        <div class="obs-opt" data-obs="detail" data-val="amber"><div class="obs-dot"></div>尚可</div>
+        <div class="obs-opt" data-obs="detail" data-val="red"><div class="obs-dot"></div>模糊空洞</div>
+      </div>
+    </div>
+    <div class="obs-row">
+      <span class="obs-key">不甘心感</span>
+      <div class="obs-options">
+        <div class="obs-opt" data-obs="pride" data-val="green"><div class="obs-dot"></div>明顯</div>
+        <div class="obs-opt" data-obs="pride" data-val="amber"><div class="obs-dot"></div>有一點</div>
+        <div class="obs-opt" data-obs="pride" data-val="red"><div class="obs-dot"></div>沒有</div>
+      </div>
+    </div>
+    <div class="obs-row">
+      <span class="obs-key">即時反應</span>
+      <div class="obs-options">
+        <div class="obs-opt" data-obs="react" data-val="green"><div class="obs-dot"></div>敢開口</div>
+        <div class="obs-opt" data-obs="react" data-val="amber"><div class="obs-dot"></div>遲疑但開口</div>
+        <div class="obs-opt" data-obs="react" data-val="red"><div class="obs-dot"></div>沉默逃避</div>
+      </div>
+    </div>
+    <div class="obs-row">
+      <span class="obs-key">面試前準備</span>
+      <div class="obs-options">
+        <div class="obs-opt" data-obs="prep" data-val="green"><div class="obs-dot"></div>查了很多</div>
+        <div class="obs-opt" data-obs="prep" data-val="amber"><div class="obs-dot"></div>查了一點</div>
+        <div class="obs-opt" data-obs="prep" data-val="red"><div class="obs-dot"></div>沒查</div>
+      </div>
+    </div>
+    <div class="obs-row">
+      <span class="obs-key">最後反問</span>
+      <div class="obs-options">
+        <div class="obs-opt" data-obs="question" data-val="green"><div class="obs-dot"></div>問怎麼贏</div>
+        <div class="obs-opt" data-obs="question" data-val="amber"><div class="obs-dot"></div>普通</div>
+        <div class="obs-opt" data-obs="question" data-val="red"><div class="obs-dot"></div>只問假期/底薪</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="action-bar">
+    <button class="btn" onclick="window.print()">列印 / 存成 PDF</button>
+    <button class="btn btn-primary" onclick="resetAll()">清除重填</button>
+  </div>
+
+</div>
+
+<script>
+const scores = {};
+const sectionMap = { q1:'s1', q2:'s1', q3:'s2', q4:'s2', q5:'s3', q6:'s3', q7:'s4', q8:'s4' };
+
+document.querySelectorAll('.stars').forEach(container => {
+  const q = container.dataset.q;
+  scores[q] = 0;
+  for (let i = 1; i <= 5; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.dataset.val = i;
+    s.innerHTML = '<svg viewBox="0 0 12 12"><polygon points="6,1 7.5,4.5 11,5 8.5,7.5 9,11 6,9.5 3,11 3.5,7.5 1,5 4.5,4.5"/></svg>';
+    s.onclick = () => setScore(container, q, i);
+    container.appendChild(s);
+  }
+});
+
+function setScore(container, q, val) {
+  scores[q] = val;
+  container.querySelectorAll('.star').forEach((s, i) => s.classList.toggle('active', i < val));
+  updateAll();
+}
+
+function sectionScore(sec) {
+  return Object.keys(sectionMap).filter(k => sectionMap[k] === sec).reduce((a, k) => a + scores[k], 0);
+}
+
+function updateAll() {
+  ['s1','s2','s3','s4'].forEach(sec => {
+    document.getElementById(sec + '-score').textContent = sectionScore(sec) + ' / 10';
+  });
+  const total = Object.values(scores).reduce((a, b) => a + b, 0);
+  document.getElementById('total-score').textContent = total;
+  const secs = ['s1','s2','s3','s4'].map(s => sectionScore(s));
+  const strong = secs.filter(s => s >= 7).length;
+  const weak = secs.filter(s => s <= 3).length;
+  document.getElementById('strong-count').textContent = strong;
+  document.getElementById('weak-count').textContent = weak;
+  const v = document.getElementById('verdict');
+  if (total === 0) { v.className = 'verdict v-na'; v.textContent = '尚未評分'; }
+  else if (strong >= 3 && weak === 0) { v.className = 'verdict v-pass'; v.textContent = '建議錄用 ✓'; }
+  else if (weak >= 3 || total < 14) { v.className = 'verdict v-fail'; v.textContent = '建議婉拒 ✗'; }
+  else { v.className = 'verdict v-maybe'; v.textContent = '保留觀察，可二面 △'; }
+}
+
+document.querySelectorAll('.obs-opt').forEach(opt => {
+  opt.onclick = function() {
+    const obs = this.dataset.obs;
+    document.querySelectorAll('.obs-opt[data-obs="' + obs + '"]').forEach(o => {
+      o.className = 'obs-opt';
+    });
+    this.classList.add('sel-' + this.dataset.val);
+  };
+});
+
+function resetAll() {
+  if (!confirm('確定要清除所有評分嗎？')) return;
+  document.querySelectorAll('.star').forEach(s => s.classList.remove('active'));
+  Object.keys(scores).forEach(k => scores[k] = 0);
+  document.querySelectorAll('.obs-opt').forEach(o => o.className = 'obs-opt');
+  document.getElementById('iname').value = '';
+  document.getElementById('idate').value = '';
+  updateAll();
+}
+</script>
+</body>
+</html>
